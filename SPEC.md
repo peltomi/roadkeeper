@@ -186,7 +186,10 @@ grant insert (description, lat, lng, photo) on public.reports to anon, authentic
 grant select, delete on public.reports to authenticated;
 grant update (status, estimated_cost_cents) on public.reports to authenticated;
 
--- Demo data. All names and places are invented.
+-- Demo data. All names and places are invented. The repository ships the Finnish
+-- version as a second migration (create or replace function, then run it);
+-- the first migration is already applied and is not edited. Report locations
+-- lie on Ylemmäisentie, a rural road near Juuka, about 400 m apart.
 create function private.seed_demo() returns void
   language plpgsql security definer set search_path = ''
   as $$
@@ -196,22 +199,22 @@ begin
   delete from public.settings where true;
 
   insert into public.settings (cooperative_name, unit_price_cents)
-  values ('Example Lake Road Cooperative', 450);
+  values ('Esimerkkijärven tiekunta', 450);
 
   insert into public.shareholders (name, property, units) values
-    ('Alex Example',   'Pine Hill',     40),
-    ('Sam Sample',     'Birch Farm',    35),
-    ('Robin Demo',     'Lakeside',      30),
-    ('Kim Placeholder','Old Mill',      25),
-    ('Toni Tester',    'North Field',   25),
-    ('Jamie Mock',     'Cottage One',   20),
-    ('Casey Fiction',  'Cottage Two',   15),
-    ('Charlie Dummy',  'Forest Plot',   10);
+    ('Matti Esimerkki',    'Mäntymäki',    40),
+    ('Liisa Malliikas',    'Koivuranta',   35),
+    ('Pekka Demonen',      'Järvenpää',    30),
+    ('Anna Kuvitteellinen','Vanhamylly',   25),
+    ('Ville Testinen',     'Pohjoispelto', 25),
+    ('Sanna Keksitty',     'Mökki 1',      20),
+    ('Jari Näytteinen',    'Mökki 2',      15),
+    ('Outi Olematon',      'Metsäpalsta',  10);
 
   insert into public.reports (description, lat, lng, status, estimated_cost_cents) values
-    ('Culvert has collapsed and water runs over the road.', 62.6000, 23.6000, 'new', null),
-    ('Deep potholes on the hill before the bridge.',        62.6040, 23.6080, 'in_progress', 120000),
-    ('Fallen tree blocked half of the road.',               62.5970, 23.5930, 'fixed', 15000);
+    ('Culvert has collapsed and water runs over the road.', 63.2775, 29.1604, 'new', null),
+    ('Deep potholes on the hill before the bridge.',        63.2749, 29.1564, 'in_progress', 120000),
+    ('Fallen tree blocked half of the road.',               63.2747, 29.1492, 'fixed', 15000);
 end $$;
 
 create function public.reset_demo_data() returns void
