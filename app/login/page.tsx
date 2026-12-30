@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getAuthState, type AuthState } from "@/lib/admin";
 import { backend } from "@/lib/backend";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [state, setState] = useState<AuthState | "loading">("loading");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -13,8 +15,11 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    getAuthState().then(setState);
-  }, []);
+    getAuthState().then((s) => {
+      if (s.status === "admin") router.replace("/admin");
+      else setState(s);
+    });
+  }, [router]);
 
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
@@ -31,7 +36,12 @@ export default function LoginPage() {
       return;
     }
     setPassword("");
-    setState(await getAuthState());
+    const next = await getAuthState();
+    if (next.status === "admin") {
+      router.replace("/admin");
+      return;
+    }
+    setState(next);
     setBusy(false);
   }
 
