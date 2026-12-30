@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Point } from "@/components/LocationMap";
 import { backend } from "@/lib/backend";
 import { PhotoError, preparePhoto } from "@/lib/photo";
@@ -33,6 +33,7 @@ export default function ReportPage() {
   const [sendMsg, setSendMsg] = useState("");
   const [fieldMsg, setFieldMsg] = useState("");
   const [sent, setSent] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   function useMyLocation() {
     setLocMsg("");
@@ -171,42 +172,61 @@ export default function ReportPage() {
           <LocationMap point={point} flyTo={flyTo} onPick={setPoint} />
         </fieldset>
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor="photo" className="text-sm font-medium">
+        <div className="flex flex-col gap-2">
+          <span id="photo-label" className="text-sm font-medium">
             Photo (optional)
-          </label>
+          </span>
+          {/* The real file input is hidden from view and from the tab order; the
+              buttons below open it. No "capture" attribute, so a phone offers
+              both the camera and the photo library. */}
           <input
             key={fileKey}
+            ref={fileInput}
             id="photo"
             type="file"
             accept="image/*"
             onChange={onFile}
-            aria-describedby="photo-note"
+            tabIndex={-1}
+            aria-hidden="true"
+            className="sr-only"
           />
-          <p id="photo-note" className="text-sm text-zinc-600 dark:text-zinc-400">
-            Please avoid faces and licence plates.
-          </p>
-          {photoBusy && <p role="status">Preparing photo…</p>}
-          {photoMsg && (
-            <p role="alert" className="text-red-700 dark:text-red-400">
-              {photoMsg}
-            </p>
-          )}
-          {photo && (
-            <div className="flex items-end gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo} alt="Preview of the chosen photo" className="max-h-40 rounded" />
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => fileInput.current?.click()}
+              disabled={photoBusy}
+              aria-describedby="photo-label photo-note"
+              className={secondary}
+            >
+              {photo ? "Change photo" : "Add a photo"}
+            </button>
+            {photo && (
               <button
                 type="button"
                 onClick={() => {
                   setPhoto(null);
                   setFileKey((k) => k + 1);
                 }}
-                className="underline"
+                className={secondary}
               >
                 Remove photo
               </button>
-            </div>
+            )}
+          </div>
+          <p id="photo-note" className="text-sm text-zinc-600 dark:text-zinc-400">
+            Please avoid faces and licence plates.
+          </p>
+          <p role="status" className="min-h-0">
+            {photoBusy ? "Preparing photo…" : photo ? "Photo added." : ""}
+          </p>
+          {photoMsg && (
+            <p role="alert" className="text-red-700 dark:text-red-400">
+              {photoMsg}
+            </p>
+          )}
+          {photo && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photo} alt="Preview of the chosen photo" className="max-h-40 self-start rounded" />
           )}
         </div>
 
