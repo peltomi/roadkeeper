@@ -15,3 +15,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Test passwords
+
+Passwords are never written in the repository. Read them from these files, and never print them:
+
+- Local stack: `.secrets/test_admin_password` (ignored by git). It belongs to the local admin account only.
+- Preview: `~/.config/roadkeeper/preview_admin_password`, for `chair-preview-test@example.com`. Do not reset it.
