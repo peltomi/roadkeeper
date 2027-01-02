@@ -22,3 +22,11 @@ Passwords are never written in the repository. Read them from these files, and n
 
 - Local stack: `.secrets/test_admin_password` (ignored by git). It belongs to the local admin account only.
 - Preview: `~/.config/roadkeeper/preview_admin_password`, for `chair-preview-test@example.com`. Do not reset it.
+
+## AWS credentials
+
+When AWS credentials expire, ask the user to run `aws login --profile roadkeeper` (region eu-north-1). Do not try to log in yourself.
+
+## Blocked commands
+
+If a hook or a permission blocks a command, stop and ask the user. Do not reach the same result another way (another tool, a wrapper, a script, a different interpreter).

@@ -108,6 +108,11 @@ describe("formatEuros", () => {
 });
 
 describe("parseEuros", () => {
+  it("accepts both a dot and a comma as the decimal separator", () => {
+    expect(parseEuros("1234.56")).toBe(123456);
+    expect(parseEuros("1234,56")).toBe(123456);
+  });
+
   it("parses euro text to integer cents", () => {
     expect(parseEuros("4.50")).toBe(450);
     expect(parseEuros("4,5")).toBe(450);
